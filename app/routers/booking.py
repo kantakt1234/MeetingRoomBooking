@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 
 from app.dependencies import get_booking_service, get_current_user
 from app.models import User
 from app.schemas.booking import (BookingCreateSchema, BookingResponseSchema,
-                                 BookingDeleteResponseSchema, BookingUpdateSchema)
+                                 BookingDeleteResponseSchema, BookingUpdateSchema, PaginatedBookingResponseSchema)
 from app.services.booking import BookingService
 
 booking_router = APIRouter(prefix='/booking', tags=['Booking'])
@@ -11,11 +11,13 @@ booking_router = APIRouter(prefix='/booking', tags=['Booking'])
 
 @booking_router.get('')
 async def get_bookings(
+        limit: int = Query(20, ge=1, le=100),
+        offset: int = Query(0, ge=0),
         booking_service: BookingService = Depends(get_booking_service),
         _: User = Depends(get_current_user)
-) -> list[BookingResponseSchema]:
+) -> PaginatedBookingResponseSchema:
 
-    return await booking_service.get_all()
+    return await booking_service.get_all(limit, offset)
 
 
 @booking_router.get('/{booking_id}')

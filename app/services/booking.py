@@ -1,7 +1,7 @@
 from app.core.exceptions import RoomIsNotFoundError, RoomIsBookedError, BookingIsNotFoundError, ForbiddenError
 from app.models import User, Booking
 from app.repositories.booking import BookingRepository
-from app.schemas.booking import BookingCreateSchema, BookingResponseSchema
+from app.schemas.booking import BookingCreateSchema, BookingResponseSchema, PaginatedBookingResponseSchema
 from app.services.meeting_room import MeetingRoomService
 
 
@@ -10,10 +10,16 @@ class BookingService:
         self.booking_repository = booking_repository
         self.meeting_room_service = meeting_room_service
 
-    async def get_all(self) -> list[BookingResponseSchema]:
-        bookings = await self.booking_repository.get_all()
+    async def get_all(self, limit: int, offset: int) -> PaginatedBookingResponseSchema:
+        bookings = await self.booking_repository.get_all(limit, offset)
+        total = await self.booking_repository.count()
         bookings = [BookingResponseSchema.model_validate(booking) for booking in bookings]
-        return bookings
+        return PaginatedBookingResponseSchema(
+            items=bookings,
+            total=total,
+            limit=limit,
+            offset=offset
+        )
 
     async def get_by_id(self, booking_id: int) -> BookingResponseSchema:
         booking = await self._get_booking_or_raise(booking_id)

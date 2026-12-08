@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Booking
@@ -10,8 +10,8 @@ class BookingRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def get_all(self) -> list[Booking]:
-        query = select(Booking)
+    async def get_all(self, limit: int, offset: int) -> list[Booking]:
+        query = select(Booking).order_by(Booking.id).limit(limit).offset(offset)
         result = await self.session.execute(query)
         return list(result.scalars().all())
 
@@ -52,3 +52,8 @@ class BookingRepository:
         query = select(Booking).where(Booking.start_at < end_at, Booking.end_at > start_at)
         result = await self.session.execute(query)
         return list(result.scalars().all())
+
+
+    async def count(self) -> int:
+        query = select(func.count()).select_from(Booking)
+        return await self.session.scalar(query)

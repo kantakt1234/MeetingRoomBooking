@@ -1,16 +1,23 @@
 from app.core.exceptions import RoomIsNotFoundError
 from app.repositories.meeting_room import MeetingRoomRepository
-from app.schemas.meeting_room import MeetingRoomResponseSchema, MeetingRoomUpdateSchema, MeetingRoomCreateSchema
+from app.schemas.meeting_room import MeetingRoomResponseSchema, MeetingRoomUpdateSchema, MeetingRoomCreateSchema, \
+    PaginatedMeetingRoomResponseSchema
 
 
 class MeetingRoomService:
     def __init__(self, meeting_room_repository: MeetingRoomRepository):
         self.meeting_room_repository = meeting_room_repository
 
-    async def get_all(self) -> list[MeetingRoomResponseSchema]:
-        meeting_rooms = await self.meeting_room_repository.get_all()
+    async def get_all(self, limit: int, offset: int) -> PaginatedMeetingRoomResponseSchema:
+        meeting_rooms = await self.meeting_room_repository.get_all(limit, offset)
         meeting_rooms = [MeetingRoomResponseSchema.model_validate(meeting_room) for meeting_room in meeting_rooms]
-        return meeting_rooms
+        total = await self.meeting_room_repository.count()
+        return PaginatedMeetingRoomResponseSchema(
+            items=meeting_rooms,
+            total=total,
+            limit=limit,
+            offset=offset
+        )
 
     async def get_by_id(self, meeting_room_id: int) -> MeetingRoomResponseSchema:
         meeting_room = await self.meeting_room_repository.get_by_id(meeting_room_id)

@@ -19,3 +19,10 @@ class MeetingRoomResponseSchema(MeetingRoomSchema):
 
 class MeetingRoomDeleteResponseSchema(BaseModel):
     result: bool
+
+
+class PaginatedMeetingRoomResponseSchema(BaseModel):
+    items: list[MeetingRoomResponseSchema]
+    total: int
+    limit: int
+    offset: int
