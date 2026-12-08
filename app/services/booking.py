@@ -23,7 +23,7 @@ class BookingService:
 
     async def get_by_id(self, booking_id: int) -> BookingResponseSchema:
         booking = await self._get_booking_or_raise(booking_id)
-        return BookingResponseSchema.model_validate(booking) if booking else None
+        return BookingResponseSchema.model_validate(booking)
 
     async def create(self, booking_data: BookingCreateSchema, current_user: User) -> BookingResponseSchema:
         meeting_room = await self.meeting_room_service.get_by_id(booking_data.meeting_room_id)
