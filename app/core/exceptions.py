@@ -1,46 +1,63 @@
-class RoomIsNotFoundError(Exception):
-    pass
+class AppError(Exception):
+    status_code: int = 500
+    detail: str = "Internal server error"
 
 
-class RoomIsBookedError(Exception):
-    pass
+class RoomIsNotFoundError(AppError):
+    status_code: int = 404
+    detail: str = "Room is not found"
 
 
-class BookingIsNotFoundError(Exception):
-    pass
+class RoomIsBookedError(AppError):
+    status_code: int = 409
+    detail: str = "Room is already booked on this time"
 
 
-class ForbiddenError(Exception):
-    pass
+class BookingIsNotFoundError(AppError):
+    status_code: int = 404
+    detail: str = "Booking is not found"
 
 
-class LoginIsAlreadyTakenError(Exception):
-    pass
+class ForbiddenError(AppError):
+    status_code: int = 403
+    detail: str = "Forbidden"
 
 
-class InvalidCredentialsError(Exception):
-    pass
+class LoginIsAlreadyTakenError(AppError):
+    status_code: int = 409
+    detail: str = "Login is already taken"
 
 
-class UserIsNotFoundError(Exception):
-    pass
+class InvalidCredentialsError(AppError):
+    status_code: int = 401
+    detail: str = "Invalid credentials"
 
 
-class InvalidTokenError(Exception):
-    pass
+class UserIsNotFoundError(AppError):
+    status_code: int = 404
+    detail: str = "User is not found"
 
 
-class TokenIsExpiredError(Exception):
-    pass
+class InvalidTokenError(AppError):
+    status_code: int = 401
+    detail: str = "Invalid token"
 
 
-class InvalidTokenPayloadError(Exception):
-    pass
+class TokenIsExpiredError(AppError):
+    status_code: int = 401
+    detail: str = "Token is expired"
 
 
-class NotEnoughRightsError(Exception):
-    pass
+class InvalidTokenPayloadError(AppError):
+    status_code: int = 401
+    detail: str = "Invalid token payload"
 
 
-class TokenNotFoundError(Exception):
-    pass
+class NotEnoughRightsError(AppError):
+    status_code: int = 403
+    detail: str = "Not enough rights"
+
+
+class TokenNotFoundError(AppError):
+    status_code: int = 401
+    detail: str = "Token not found"
