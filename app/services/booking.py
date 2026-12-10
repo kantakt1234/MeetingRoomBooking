@@ -27,8 +27,7 @@ class BookingService:
         return BookingResponseSchema.model_validate(booking)
 
     async def create(self, booking_data: BookingCreateSchema, current_user: User) -> BookingResponseSchema:
-        meeting_room = await self.meeting_room_service.get_by_id(booking_data.meeting_room_id)
-        if not meeting_room:
+        if not await self.meeting_room_service.exists(booking_data.meeting_room_id):
             raise RoomIsNotFoundError()
 
         if await self.booking_repository.get_overlapping(booking_data.start_at, booking_data.end_at):
@@ -53,8 +52,7 @@ class BookingService:
     async def update(self, booking_id: int, booking_data: BookingUpdateSchema, current_user: User) -> BookingResponseSchema:
         booking = await self._get_booking_or_raise(booking_id)
 
-        meeting_room = await self.meeting_room_service.get_by_id(booking_data.meeting_room_id)
-        if not meeting_room:
+        if not await self.meeting_room_service.exists(booking_data.meeting_room_id):
             raise RoomIsNotFoundError()
 
         if current_user.id != booking.user_id and not current_user.is_admin:
@@ -65,7 +63,7 @@ class BookingService:
 
         updated_booking = await self.booking_repository.update(
             booking,
-            meeting_room.id,
+            booking_data.meeting_room_id,
             booking_data.start_at,
             booking_data.end_at,
         )
