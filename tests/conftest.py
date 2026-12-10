@@ -5,10 +5,13 @@ import pytest
 
 from unittest.mock import AsyncMock
 
-from app.models import Booking, User
+from app.models import Booking, User, MeetingRoom
 from app.repositories.booking import BookingRepository
+from app.repositories.meeting_room import MeetingRoomRepository
 from app.schemas.booking import BookingResponseSchema, PaginatedBookingResponseSchema, BookingCreateSchema, \
     BookingUpdateSchema
+from app.schemas.meeting_room import PaginatedMeetingRoomResponseSchema, MeetingRoomResponseSchema, \
+    MeetingRoomCreateSchema, MeetingRoomUpdateSchema
 from app.services.booking import BookingService
 from app.services.meeting_room import MeetingRoomService
 
@@ -21,6 +24,11 @@ def booking_repository_mock():
 
 
 @pytest.fixture
+def meeting_room_repository_mock():
+    return AsyncMock(spec=MeetingRoomRepository)
+
+
+@pytest.fixture
 def meeting_room_service_mock():
     return AsyncMock(spec=MeetingRoomService)
 
@@ -28,6 +36,11 @@ def meeting_room_service_mock():
 @pytest.fixture
 def booking_service(booking_repository_mock, meeting_room_service_mock):
     return BookingService(booking_repository_mock, meeting_room_service_mock)
+
+
+@pytest.fixture
+def meeting_room_service(meeting_room_repository_mock):
+    return MeetingRoomService(meeting_room_repository_mock)
 
 
 @pytest.fixture
@@ -50,6 +63,19 @@ def make_paginated_booking_response() -> Callable[..., PaginatedBookingResponseS
 
     return _make_paginated_booking_response
 
+
+@pytest.fixture
+def make_paginated_meeting_room_response() -> Callable[..., PaginatedMeetingRoomResponseSchema]:
+    def _make_paginated_meeting_room_response(
+            items: list[MeetingRoomResponseSchema],
+            total: int,
+            limit: int,
+            offset: int
+    ) -> PaginatedMeetingRoomResponseSchema:
+
+        return PaginatedMeetingRoomResponseSchema(items=items, total=total, limit=limit, offset=offset)
+
+    return _make_paginated_meeting_room_response
 
 @pytest.fixture
 def make_booking_response() -> Callable[..., BookingResponseSchema]:
@@ -76,6 +102,21 @@ def make_booking_response() -> Callable[..., BookingResponseSchema]:
         )
 
     return _make_booking_response
+
+
+@pytest.fixture
+def make_meeting_room_response() -> Callable[..., MeetingRoomResponseSchema]:
+    def _make_meeting_room_response(
+            id: int,
+            description: str = "Test description"
+    ) -> MeetingRoomResponseSchema:
+
+        return MeetingRoomResponseSchema(
+            id=id,
+            description=description
+        )
+
+    return _make_meeting_room_response
 
 
 @pytest.fixture
@@ -106,6 +147,20 @@ def make_booking() -> Callable[..., Booking]:
 
 
 @pytest.fixture
+def make_meeting_room() -> Callable[..., MeetingRoom]:
+    def _make_meeting_room(
+            id: int,
+            description: str = "Test description"
+    ) -> MeetingRoom:
+
+        return MeetingRoom(
+            id=id,
+            description=description
+        )
+    return _make_meeting_room
+
+
+@pytest.fixture
 def make_booking_create() -> Callable[..., BookingCreateSchema]:
     def _make_booking_create(
             meeting_room_id: int,
@@ -125,6 +180,19 @@ def make_booking_create() -> Callable[..., BookingCreateSchema]:
         )
 
     return _make_booking_create
+
+
+@pytest.fixture
+def make_meeting_room_create() -> Callable[..., MeetingRoomCreateSchema]:
+    def _make_meeting_room_create(
+            description: str = "Test description"
+    ) -> MeetingRoomCreateSchema:
+
+        return MeetingRoomCreateSchema(
+            description=description
+        )
+
+    return _make_meeting_room_create
 
 
 @pytest.fixture
@@ -148,6 +216,17 @@ def make_booking_update() -> Callable[..., BookingUpdateSchema]:
 
     return _make_booking_update
 
+
+@pytest.fixture
+def make_meeting_room_update() -> Callable[..., MeetingRoomUpdateSchema]:
+
+    def _make_meeting_room_update(
+            description: str = "Test description"
+    ) -> MeetingRoomUpdateSchema:
+
+        return MeetingRoomUpdateSchema(description=description)
+
+    return _make_meeting_room_update
 
 @pytest.fixture
 def make_user() -> Callable[..., User]:
