@@ -16,18 +16,18 @@ from app.services.meeting_room import MeetingRoomService
 
 
 @pytest.fixture
-def booking_repository():
+def booking_repository_mock():
     return AsyncMock(spec=BookingRepository)
 
 
 @pytest.fixture
-def meeting_room_service():
+def meeting_room_service_mock():
     return AsyncMock(spec=MeetingRoomService)
 
 
 @pytest.fixture
-def booking_service(booking_repository, meeting_room_service):
-    return BookingService(booking_repository, meeting_room_service)
+def booking_service(booking_repository_mock, meeting_room_service_mock):
+    return BookingService(booking_repository_mock, meeting_room_service_mock)
 
 
 @pytest.fixture
