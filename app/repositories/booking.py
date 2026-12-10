@@ -48,8 +48,22 @@ class BookingRepository:
         await self.session.refresh(booking)
         return booking
 
-    async def get_overlapping(self, start_at: datetime, end_at: datetime) -> list[Booking]:
-        query = select(Booking).where(Booking.start_at < end_at, Booking.end_at > start_at)
+    async def get_overlapping(
+            self,
+            meeting_room_id: int,
+            start_at: datetime,
+            end_at: datetime,
+            exclude_booking_id: int = None
+    ) -> list[Booking]:
+
+        query = select(Booking).where(
+            Booking.meeting_room_id == meeting_room_id,
+            Booking.start_at < end_at,
+            Booking.end_at > start_at
+        )
+        if exclude_booking_id is not None:
+            query = query.where(Booking.id != exclude_booking_id)
+
         result = await self.session.execute(query)
         return list(result.scalars().all())
 

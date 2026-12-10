@@ -30,12 +30,18 @@ class BookingService:
         if not await self.meeting_room_service.exists(booking_data.meeting_room_id):
             raise RoomIsNotFoundError()
 
-        if await self.booking_repository.get_overlapping(booking_data.start_at, booking_data.end_at):
+        if await self.booking_repository.get_overlapping(
+                booking_data.meeting_room_id,
+                booking_data.start_at,
+                booking_data.end_at
+        ):
             raise RoomIsBookedError()
 
         new_booking = await self.booking_repository.create(
-            current_user.id, booking_data.meeting_room_id,
-            booking_data.start_at, booking_data.end_at,
+            current_user.id,
+            booking_data.meeting_room_id,
+            booking_data.start_at,
+            booking_data.end_at,
         )
 
         return BookingResponseSchema.model_validate(new_booking)
@@ -58,7 +64,12 @@ class BookingService:
         if current_user.id != booking.user_id and not current_user.is_admin:
             raise ForbiddenError()
 
-        if await self.booking_repository.get_overlapping(booking_data.start_at, booking_data.end_at):
+        if await self.booking_repository.get_overlapping(
+                booking_data.meeting_room_id,
+                booking_data.start_at,
+                booking_data.end_at,
+                booking_id
+        ):
             raise RoomIsBookedError()
 
         updated_booking = await self.booking_repository.update(
