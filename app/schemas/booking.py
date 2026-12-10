@@ -26,7 +26,7 @@ class BookingCreateSchema(BookingBaseSchema):
         return self
 
 
-class BookingUpdateSchema(BookingBaseSchema):
+class BookingUpdateSchema(BookingCreateSchema):
     pass
 
 
