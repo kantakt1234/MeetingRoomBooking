@@ -42,6 +42,7 @@ async def test_get_all(
 
     assert result == expected
     booking_repository_mock.get_all.assert_awaited_once_with(limit, offset)
+    booking_repository_mock.count.assert_awaited_once()
 
 
 @pytest.mark.asyncio
@@ -201,7 +202,7 @@ async def test_delete_raises_not_found_error(
 
 
 @pytest.mark.asyncio
-async def test_delete_by_other_user_raises_forbidden(
+async def test_delete_by_other_user_raises_forbidden_error(
         booking_service,
         booking_repository_mock,
         make_user,
@@ -352,7 +353,7 @@ async def test_update_raises_room_not_found_error(
 
 
 @pytest.mark.asyncio
-async def test_update_by_other_user_raises_forbidden(
+async def test_update_by_other_user_raises_forbidden_error(
         booking_service,
         meeting_room_service_mock,
         booking_repository_mock,
