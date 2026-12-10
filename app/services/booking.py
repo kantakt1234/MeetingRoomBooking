@@ -1,7 +1,8 @@
 from app.core.exceptions import RoomIsNotFoundError, RoomIsBookedError, BookingIsNotFoundError, ForbiddenError
 from app.models import User, Booking
 from app.repositories.booking import BookingRepository
-from app.schemas.booking import BookingCreateSchema, BookingResponseSchema, PaginatedBookingResponseSchema
+from app.schemas.booking import BookingCreateSchema, BookingResponseSchema, PaginatedBookingResponseSchema, \
+    BookingUpdateSchema
 from app.services.meeting_room import MeetingRoomService
 
 
@@ -49,7 +50,7 @@ class BookingService:
         await self.booking_repository.delete(booking)
         return True
 
-    async def update(self, booking_id: int, booking_data: BookingCreateSchema, current_user: User) -> BookingResponseSchema:
+    async def update(self, booking_id: int, booking_data: BookingUpdateSchema, current_user: User) -> BookingResponseSchema:
         booking = await self._get_booking_or_raise(booking_id)
 
         meeting_room = await self.meeting_room_service.get_by_id(booking_data.meeting_room_id)
