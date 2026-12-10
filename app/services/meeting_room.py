@@ -42,3 +42,6 @@ class MeetingRoomService:
             raise RoomIsNotFoundError()
         result = await self.meeting_room_repository.update(meeting_room, meeting_room_data.description)
         return MeetingRoomResponseSchema.model_validate(result)
+
+    async def exists(self, meeting_room_id: int) -> bool:
+        return False if self.meeting_room_repository.get_by_id(meeting_room_id) is None else True
