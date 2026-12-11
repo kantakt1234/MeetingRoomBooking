@@ -232,15 +232,18 @@ def make_meeting_room_update() -> Callable[..., MeetingRoomUpdateSchema]:
 def make_user() -> Callable[..., User]:
     def _make_user(
             id: int,
-            is_admin: bool,
+            name: str = "John Doe",
+            is_admin: bool = False,
+            login: str = "login",
+            password_hash: str = "hashed_password"
     ) -> User:
 
         return User(
             id=id,
-            name="user_name",
+            name=name,
             is_admin=is_admin,
-            login="user_login",
-            password_hash="user_password_hash"
+            login=login,
+            password_hash=password_hash
         )
 
     return _make_user

@@ -90,7 +90,7 @@ async def test_create_raises_room_not_found_error(
     user_id = 1
     is_admin = False
     booking_data = make_booking_create(meeting_room_id)
-    current_user = make_user(user_id, is_admin)
+    current_user = make_user(user_id, is_admin=is_admin)
 
     meeting_room_service_mock.exists.return_value = False
 
@@ -120,7 +120,7 @@ async def test_create_raises_room_is_booked_error(
     start_at, end_at = time_range
 
     booking_data = make_booking_create(meeting_room_id, start_at, end_at)
-    current_user = make_user(user_id, is_admin)
+    current_user = make_user(user_id, is_admin=is_admin)
     overlapping = [make_booking(overlapping_booking_id, overlapping_user_id, meeting_room_id, start_at, end_at)]
 
     meeting_room_service_mock.exists.return_value = True
@@ -151,7 +151,7 @@ async def test_create_returns_booking(
     start_at, end_at = time_range
 
     booking_data = make_booking_create(meeting_room_id, start_at, end_at)
-    current_user = make_user(user_id, is_admin)
+    current_user = make_user(user_id, is_admin=is_admin)
 
     meeting_room_service_mock.exists.return_value = True
     booking_repository_mock.get_overlapping.return_value = []
@@ -190,7 +190,7 @@ async def test_delete_raises_not_found_error(
     user_id = 1
     is_admin = False
 
-    current_user = make_user(user_id, is_admin)
+    current_user = make_user(user_id, is_admin=is_admin)
 
     booking_repository_mock.get_by_id.return_value = None
 
@@ -215,7 +215,7 @@ async def test_delete_by_other_user_raises_forbidden_error(
     meeting_room_id = 1
     is_admin = False
 
-    other_user = make_user(user_id, is_admin)
+    other_user = make_user(user_id, is_admin=is_admin)
 
     booking_repository_mock.get_by_id.return_value = make_booking(
         booking_id,
@@ -243,7 +243,7 @@ async def test_delete_by_admin_succeeds(
     meeting_room_id = 1
     is_admin = True
 
-    admin_user = make_user(admin_id, is_admin)
+    admin_user = make_user(admin_id, is_admin=is_admin)
     booking = make_booking(
         booking_id,
         owner_id,
@@ -272,7 +272,7 @@ async def test_delete_by_owner_succeeds(
     meeting_room_id = 1
     is_admin = False
 
-    owner_user = make_user(owner_id, is_admin)
+    owner_user = make_user(owner_id, is_admin=is_admin)
     booking = make_booking(
         booking_id,
         owner_id,
@@ -302,7 +302,7 @@ async def test_update_raises_not_found_error(
     meeting_room_id = 1
     is_admin = False
 
-    current_user = make_user(user_id, is_admin)
+    current_user = make_user(user_id, is_admin=is_admin)
     booking_data = make_booking_update(meeting_room_id)
 
     booking_repository_mock.get_by_id.return_value = None
@@ -332,7 +332,7 @@ async def test_update_raises_room_not_found_error(
     meeting_room_id = 1
     is_admin = False
 
-    current_user = make_user(user_id, is_admin)
+    current_user = make_user(user_id, is_admin=is_admin)
     booking_data = make_booking_update(not_exists_meeting_room_id)
     booking = make_booking(
         booking_id,
@@ -368,7 +368,7 @@ async def test_update_by_other_user_raises_forbidden_error(
     meeting_room_id = 1
     is_admin = False
 
-    current_user = make_user(user_id, is_admin)
+    current_user = make_user(user_id, is_admin=is_admin)
     booking_data = make_booking_update(meeting_room_id)
     booking = make_booking(
         booking_id,
@@ -405,7 +405,7 @@ async def test_update_by_owner_succeeds(
     is_admin = False
 
     start_at, end_at = time_range
-    current_user = make_user(user_id, is_admin)
+    current_user = make_user(user_id, is_admin=is_admin)
     booking_data = make_booking_update(meeting_room_id, start_at, end_at)
     booking = make_booking(
         booking_id,
@@ -461,7 +461,7 @@ async def test_update_by_admin_succeeds(
     is_admin = True
 
     start_at, end_at = time_range
-    current_user = make_user(admin_id, is_admin)
+    current_user = make_user(admin_id, is_admin=is_admin)
     booking_data = make_booking_update(meeting_room_id, start_at, end_at)
     booking = make_booking(
         booking_id,
@@ -519,7 +519,7 @@ async def test_update_raises_room_is_booked_error(
 
     start_at, end_at = time_range
 
-    current_user = make_user(user_id, is_admin)
+    current_user = make_user(user_id, is_admin=is_admin)
     booking_data = make_booking_update(meeting_room_id, start_at, end_at)
     booking = make_booking(
         booking_id,
