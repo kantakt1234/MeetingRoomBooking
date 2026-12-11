@@ -3,19 +3,20 @@ from typing import Callable
 
 import pytest
 
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 from app.models import Booking, User, MeetingRoom
 from app.repositories.booking import BookingRepository
 from app.repositories.meeting_room import MeetingRoomRepository
+from app.repositories.user import UserRepository
 from app.schemas.booking import BookingResponseSchema, PaginatedBookingResponseSchema, BookingCreateSchema, \
     BookingUpdateSchema
 from app.schemas.meeting_room import PaginatedMeetingRoomResponseSchema, MeetingRoomResponseSchema, \
     MeetingRoomCreateSchema, MeetingRoomUpdateSchema
+from app.schemas.user import UserRegisterSchema, UserResponseSchema, UserCredentialsSchema
 from app.services.booking import BookingService
 from app.services.meeting_room import MeetingRoomService
-
-
+from app.services.user import UserService
 
 
 @pytest.fixture
@@ -34,6 +35,11 @@ def meeting_room_service_mock():
 
 
 @pytest.fixture
+def user_repository_mock():
+    return AsyncMock(spec=UserRepository)
+
+
+@pytest.fixture
 def booking_service(booking_repository_mock, meeting_room_service_mock):
     return BookingService(booking_repository_mock, meeting_room_service_mock)
 
@@ -41,6 +47,11 @@ def booking_service(booking_repository_mock, meeting_room_service_mock):
 @pytest.fixture
 def meeting_room_service(meeting_room_repository_mock):
     return MeetingRoomService(meeting_room_repository_mock)
+
+
+@pytest.fixture
+def user_service(user_repository_mock):
+    return UserService(user_repository_mock)
 
 
 @pytest.fixture
@@ -247,3 +258,71 @@ def make_user() -> Callable[..., User]:
         )
 
     return _make_user
+
+
+@pytest.fixture
+def make_user_register() -> Callable[..., UserRegisterSchema]:
+
+    def _make_user_register(
+            name: str = "John Doe",
+            login: str = "login",
+            password: str = "password"
+    ) -> UserRegisterSchema:
+
+        return UserRegisterSchema(
+            name=name,
+            login=login,
+            password=password
+        )
+
+    return _make_user_register
+
+
+@pytest.fixture
+def get_password_hash_mock(monkeypatch):
+    mock = Mock(return_value="hashed_password")
+    monkeypatch.setattr("app.services.user.get_password_hash", mock)
+    return mock
+
+
+@pytest.fixture
+def verify_password_mock(monkeypatch):
+    mock = Mock()
+    monkeypatch.setattr("app.services.user.verify_password", mock)
+    return mock
+
+
+@pytest.fixture
+def create_access_token_mock(monkeypatch):
+    mock = Mock()
+    monkeypatch.setattr("app.services.user.create_access_token", mock)
+    return mock
+
+
+@pytest.fixture
+def make_user_response() -> Callable[..., UserResponseSchema]:
+
+    def _make_user_response(
+            id: int,
+            name: str = "John Doe",
+            login: str = "login"
+    ) -> UserResponseSchema:
+
+        return UserResponseSchema(
+            id=id, name=name, login=login
+        )
+
+    return _make_user_response
+
+
+@pytest.fixture
+def make_user_credentials() -> Callable[..., UserCredentialsSchema]:
+
+    def _make_user_credentials(
+            login: str = "login",
+            password: str = "password"
+    ) -> UserCredentialsSchema:
+
+        return UserCredentialsSchema(login=login, password=password)
+
+    return _make_user_credentials
