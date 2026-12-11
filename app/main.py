@@ -1,15 +1,10 @@
-from fastapi import FastAPI, status, Request
+from fastapi import FastAPI, Request
 from starlette.responses import JSONResponse
 
 from app.routers.booking import booking_router
 from app.routers.meeting_room import meeting_room_router
 from app.routers.user import user_router
-from app.core.exceptions import (RoomIsNotFoundError, RoomIsBookedError,
-                                 BookingIsNotFoundError, ForbiddenError,
-                                 InvalidCredentialsError, LoginIsAlreadyTakenError,
-                                 UserIsNotFoundError, InvalidTokenError,
-                                 TokenIsExpiredError, InvalidTokenPayloadError,
-                                 NotEnoughRightsError, TokenNotFoundError, AppError)
+from app.core.exceptions import AppError
 
 
 app = FastAPI()
