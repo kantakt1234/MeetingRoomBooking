@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request
 from starlette.responses import JSONResponse
 
 from app.routers.booking import booking_router
+from app.routers.health import health_router
 from app.routers.meeting_room import meeting_room_router
 from app.routers.user import user_router
 from app.core.exceptions import AppError
@@ -12,6 +13,7 @@ app = FastAPI()
 app.include_router(meeting_room_router)
 app.include_router(user_router)
 app.include_router(booking_router)
+app.include_router(health_router)
 
 
 @app.get("/")
